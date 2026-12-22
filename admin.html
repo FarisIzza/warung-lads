@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - WARUNG LADS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        amber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-amber-500 selection:text-white min-h-screen flex flex-col">
+
+    <!-- Top Admin Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Brand & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-lg shadow-md">
+                        <i class="fa-solid fa-fire-burner"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-lg tracking-tight">WARUNG LADS</span>
+                            <span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                                Panel Admin
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Pengelolaan Menu, Pesanan & Keuangan Resto</p>
+                    </div>
+                </div>
+
+                <!-- Right Admin Info & Actions -->
+                <div class="flex items-center gap-4">
+                    <a href="index.html" target="_blank" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl transition border border-slate-700">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-amber-400"></i>
+                        <span>Lihat Website Pelanggan</span>
+                    </a>
+
+                    <div class="flex items-center gap-3 pl-3 border-l border-slate-800">
+                        <div class="w-8 h-8 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div class="hidden md:block text-left">
+                            <p id="admin-profile-name" class="text-xs font-bold leading-tight">Admin Pengelola</p>
+                            <p id="admin-profile-email" class="text-[10px] text-slate-400">admin@warunglads.com</p>
+                        </div>
+                        <button onclick="Auth.logout()" class="p-2 text-rose-400 hover:text-rose-300 hover:bg-slate-800 rounded-xl transition" title="Logout">
+                            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Admin Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        
+        <!-- KPI Metrics Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl flex-shrink-0">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-slate-400 font-bold uppercase">Total Omzet</p>
+                    <h3 id="stat-total-revenue" class="text-base sm:text-lg font-black text-slate-900 leading-tight">Rp 0</h3>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl flex-shrink-0">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-slate-400 font-bold uppercase">Total Pesanan</p>
+                    <h3 id="stat-total-orders" class="text-base sm:text-lg font-black text-slate-900 leading-tight">0</h3>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl flex-shrink-0">
+                    <i class="fa-solid fa-fire-burner"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-slate-400 font-bold uppercase">Pesanan Aktif</p>
+                    <h3 id="stat-active-orders" class="text-base sm:text-lg font-black text-slate-900 leading-tight">0</h3>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl flex-shrink-0">
+                    <i class="fa-solid fa-utensils"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-slate-400 font-bold uppercase">Menu Aktif</p>
+                    <h3 id="stat-total-menu" class="text-base sm:text-lg font-black text-slate-900 leading-tight">0</h3>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-4 col-span-2 lg:col-span-1">
+                <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl flex-shrink-0">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-slate-400 font-bold uppercase">Pelanggan</p>
+                    <h3 id="stat-total-customers" class="text-base sm:text-lg font-black text-slate-900 leading-tight">0</h3>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Admin Navigation Tabs -->
+        <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
+            <button onclick="switchAdminTab('orders')" data-tab="orders" class="admin-nav-btn bg-amber-600 text-white shadow-md font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>Kelola Pesanan Masuk</span>
+            </button>
+            <button onclick="switchAdminTab('menu')" data-tab="menu" class="admin-nav-btn text-slate-600 hover:bg-slate-100 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-bowl-food"></i>
+                <span>Kelola Menu & Harga</span>
+            </button>
+            <button onclick="switchAdminTab('reports')" data-tab="reports" class="admin-nav-btn text-slate-600 hover:bg-slate-100 font-bold text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Laporan Penjualan</span>
+            </button>
+        </div>
+
+        <!-- ==================== PANEL 1: KELOLA PESANAN ==================== -->
+        <div id="panel-orders" class="space-y-4">
+            
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                
+                <!-- Filter Tabs & Actions -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="font-black text-slate-900 text-lg">Daftar Pesanan Masuk</h2>
+                        <p class="text-xs text-slate-500">Ubah status pesanan secara real-time untuk memproses makanan</p>
+                    </div>
+
+                    <!-- Filter Status Pills -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button onclick="setOrderStatusFilter('all')" data-status="all" class="order-filter-btn bg-amber-500 text-white border-amber-500 text-xs font-bold px-3 py-1.5 rounded-xl border transition">
+                            Semua
+                        </button>
+                        <button onclick="setOrderStatusFilter('menunggu')" data-status="menunggu" class="order-filter-btn bg-white text-slate-600 border-slate-200 hover:bg-slate-50 text-xs font-semibold px-3 py-1.5 rounded-xl border transition">
+                            Menunggu
+                        </button>
+                        <button onclick="setOrderStatusFilter('diproses')" data-status="diproses" class="order-filter-btn bg-white text-slate-600 border-slate-200 hover:bg-slate-50 text-xs font-semibold px-3 py-1.5 rounded-xl border transition">
+                            Dimasak
+                        </button>
+                        <button onclick="setOrderStatusFilter('siap')" data-status="siap" class="order-filter-btn bg-white text-slate-600 border-slate-200 hover:bg-slate-50 text-xs font-semibold px-3 py-1.5 rounded-xl border transition">
+                            Siap/Antar
+                        </button>
+                        <button onclick="setOrderStatusFilter('selesai')" data-status="selesai" class="order-filter-btn bg-white text-slate-600 border-slate-200 hover:bg-slate-50 text-xs font-semibold px-3 py-1.5 rounded-xl border transition">
+                            Selesai
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Orders Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-400 font-semibold uppercase text-[10px] bg-slate-50/70">
+                                <th class="px-4 py-3">ID / Jam</th>
+                                <th class="px-4 py-3">Pelanggan & Meja</th>
+                                <th class="px-4 py-3">Item Pesanan</th>
+                                <th class="px-4 py-3">Total Bayar</th>
+                                <th class="px-4 py-3">Status Saat Ini</th>
+                                <th class="px-4 py-3 text-right">Ubah Status / Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-slate-100">
+                            <!-- Populated dynamically via js/admin.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="orders-empty-state" class="hidden text-center py-12">
+                    <i class="fa-solid fa-receipt text-slate-300 text-5xl mb-2"></i>
+                    <p class="font-bold text-slate-700 text-sm">Tidak Ada Pesanan</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Tidak ditemukan pesanan dengan filter status ini.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==================== PANEL 2: MANAJEMEN MENU ==================== -->
+        <div id="panel-menu" class="space-y-4 hidden">
+            
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="font-black text-slate-900 text-lg">Katalog Menu & Harga</h2>
+                        <p class="text-xs text-slate-500">Tambah menu baru, perbarui harga, atau ubah status stok habis</p>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="relative w-48 sm:w-64">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" oninput="handleMenuSearch(this.value)" placeholder="Cari nama menu..." class="w-full text-xs pl-8 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-1 focus:ring-amber-500 outline-none">
+                        </div>
+
+                        <button onclick="openMenuFormModal()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Tambah Menu Baru</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Menu Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-slate-400 font-semibold uppercase text-[10px] bg-slate-50/70">
+                                <th class="px-4 py-3">Menu & Kategori</th>
+                                <th class="px-4 py-3">Harga</th>
+                                <th class="px-4 py-3">Stok / Status</th>
+                                <th class="px-4 py-3">Rating</th>
+                                <th class="px-4 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="menu-management-tbody" class="divide-y divide-slate-100">
+                            <!-- Populated dynamically via js/admin.js -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==================== PANEL 3: LAPORAN PENJUALAN ==================== -->
+        <div id="panel-reports" class="space-y-4 hidden">
+            
+            <div id="sales-report-container">
+                <!-- Populated dynamically via js/admin.js -->
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Modal Form Tambah / Edit Menu -->
+    <div id="menu-form-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-scaleUp">
+            
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 sticky top-0 z-10">
+                <h3 id="menu-form-title" class="font-extrabold text-slate-800 text-base">Tambah Menu Baru</h3>
+                <button onclick="closeMenuFormModal()" class="text-slate-400 hover:text-slate-700 p-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="menu-form" onsubmit="saveMenuForm(event)" class="p-6 space-y-3.5 text-xs">
+                
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Nama Menu Makanan / Minuman *</label>
+                    <input type="text" id="form-menu-name" required placeholder="Contoh: Nasi Kulit Balado Pedas" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-amber-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Kategori *</label>
+                        <select id="form-menu-category" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-amber-500 outline-none font-medium">
+                            <option value="makanan">Makanan Berat 🍛</option>
+                            <option value="camilan">Camilan & Snack 🍟</option>
+                            <option value="minuman">Minuman Segar 🧋</option>
+                            <option value="paket">Paket Hemat 🏷️</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Badge Promosi (Opsional)</label>
+                        <input type="text" id="form-menu-badge" placeholder="Contoh: Best Seller / Favorit" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-amber-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Harga Jual (Rp) *</label>
+                        <input type="number" id="form-menu-price" required placeholder="18000" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-amber-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Harga Coret Asli (Rp)</label>
+                        <input type="number" id="form-menu-orig-price" placeholder="22000" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-amber-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Tingkat Pedas (0 - 5)</label>
+                        <input type="number" id="form-menu-spicy" min="0" max="5" value="1" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-amber-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-800 mb-1">Estimasi Siap (Menit)</label>
+                        <input type="text" id="form-menu-preptime" value="10-12 Menit" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-amber-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">URL Foto Menu</label>
+                    <input type="url" id="form-menu-image" placeholder="https://images.unsplash.com/..." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 focus:ring-1 focus:ring-amber-500 outline-none">
+                    <p class="text-[10px] text-slate-400 mt-1">Gunakan link gambar langsung (Unsplash, imgur, dll).</p>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-800 mb-1">Deskripsi & Racikan Menu</label>
+                    <textarea id="form-menu-desc" rows="3" placeholder="Jelaskan kelezatan bumbu, lauk, dan penyajiannya..." class="w-full border border-slate-300 rounded-xl px-3 py-2 focus:ring-1 focus:ring-amber-500 outline-none"></textarea>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="form-menu-bestseller" class="rounded text-amber-600 focus:ring-amber-500">
+                    <label for="form-menu-bestseller" class="font-bold text-slate-700 cursor-pointer">Tampilkan di Kategori Best Seller ⭐</label>
+                </div>
+
+                <div class="pt-3 flex gap-3 border-t border-slate-200">
+                    <button type="button" onclick="closeMenuFormModal()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl shadow-md transition">
+                        Simpan Menu
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Modal Detail Pesanan Admin -->
+    <div id="admin-order-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 animate-scaleUp">
+            
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 sticky top-0">
+                <div>
+                    <span class="text-[11px] text-slate-400 block">Rincian Lengkap Pesanan</span>
+                    <h3 id="admin-modal-order-id" class="font-black text-slate-800 text-base font-mono">ORD-LADS-0000</h3>
+                </div>
+                <button onclick="closeAdminOrderModal()" class="text-slate-400 hover:text-slate-700 p-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 text-xs">
+                
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Waktu Order:</span>
+                        <span id="admin-modal-date" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Pelanggan:</span>
+                        <span id="admin-modal-customer" class="font-bold text-slate-800">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Tipe Layanan:</span>
+                        <span id="admin-modal-type" class="font-bold text-amber-700">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Alamat / Lokasi:</span>
+                        <span id="admin-modal-address" class="font-medium text-slate-800 text-right max-w-[240px] truncate">-</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Pembayaran:</span>
+                        <span id="admin-modal-payment" class="font-bold text-emerald-700 uppercase">-</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-800 mb-2">Item yang Dipesan:</h4>
+                    <div id="admin-modal-items-list" class="space-y-1 border border-slate-200 rounded-2xl p-3 bg-white">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-3.5 bg-amber-50 rounded-2xl border border-amber-200">
+                    <span class="font-bold text-slate-800 text-sm">Total Tagihan:</span>
+                    <span id="admin-modal-total" class="font-black text-amber-700 text-lg">Rp 0</span>
+                </div>
+
+                <!-- Fast WhatsApp Chat & Close -->
+                <div class="pt-2 flex gap-3">
+                    <a id="admin-modal-wa-btn" href="#" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>Hubungi Pelanggan</span>
+                    </a>
+                    <button onclick="closeAdminOrderModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl transition">
+                        Tutup
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
